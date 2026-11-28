@@ -26,7 +26,7 @@ graph LR
     PX --> ENG
 ```
 
-The server is a thin translation layer. It does not hold Qlik data, and it does not decide what a user may see: it forwards each request to the platform as that user, and Qlik's own security rules answer.
+The server is a thin translation layer. It does not hold Qlik data beyond a small cache, and it does not decide what a user may see: it forwards each request to the platform as that user, and Qlik's own security rules answer.
 
 ---
 
@@ -71,7 +71,7 @@ An MCP server turns those two APIs into a vocabulary an AI client understands, w
 
 **Per-identity rate limiting.** Confirmed changes are rate limited for each user. A confused or looping assistant is stopped by arithmetic, not by hoping it notices.
 
-**No new data store.** The server keeps no copy of Qlik metadata or data. There is nothing to synchronise, secure or audit beyond the platform itself.
+**Minimal data store.** The server keeps no database and no copy of Qlik data. It caches small per-user app summaries and, on the Entra ID path, a token, in owner-restricted local files.
 
 ---
 

@@ -64,7 +64,7 @@ This is the key architectural constraint that makes the proxy mandatory for brow
 
 **API key handling:** Since extension v0.5.0 the key is no longer in the browser. The proxy holds the Anthropic API key server-side, loaded from its own environment file at start-up. It builds the outbound headers itself, so any `x-api-key` or `authorization` header a client sends is dropped rather than forwarded. The key never appears in the Qlik app or in the extension settings. Anyone with access to the proxy machine's environment can still read it.
 
-**Data volume:** Qlik charts can return thousands of rows. The extension applies a configurable row limit before sending data to avoid exceeding model token limits.
+**Data volume:** Qlik charts can return thousands of rows. The extension applies a row limit, set in its config file, before sending data to avoid exceeding model token limits.
 
 **SSL certificates:** The proxy must run on HTTPS. Qlik Sense is served over HTTPS, and browsers block mixed content-calls from a secure page to an HTTP endpoint are rejected before leaving the browser. This makes HTTPS a functional requirement, not just a security choice.
 
@@ -89,6 +89,6 @@ In this project, self-signed certificates are used to minimise cost and setup ov
 
 **On-premises scaling:** This pattern was designed for individual or small-team use. Scaling it to many concurrent users introduces practical constraints: each LLM request can take several seconds, and LLM API rate limits impose an upper bound on throughput. Since proxy v2 the proxy validates the caller's Qlik session, limits concurrent requests, and applies a per-IP rate limit (default 120 per minute). It targets individual or small-team use and I have not load-tested it at organisation scale. For organization-wide deployment, review it against your own requirements.
 
-**Context scope:** The extension sends the selected chart's hypercube, up to a configurable row limit (default 1,000), plus the app's table and field names. That is a narrow slice of the full application context: it does not include business logic defined elsewhere in the app. [Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm) is a different, Qlik Cloud product, and I make no claim here about how it uses app context. For analytical questions that need broader application context, this architecture has inherent limitations.
+**Context scope:** The extension sends the selected chart's hypercube, up to a row limit set in the extension's config file (default 1,000), plus the app's table and field names. That is a narrow slice of the full application context: it does not include business logic defined elsewhere in the app. [Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm) is a different, Qlik Cloud product, and I make no claim here about how it uses app context. For analytical questions that need broader application context, this architecture has inherent limitations.
 
 **Next steps:** A natural extension of this pattern is to combine chart-level context with document-level knowledge through RAG (Retrieval-Augmented Generation). Ideas for this approach are developed in [Pattern 3](pattern-3-rag-documents.md).
