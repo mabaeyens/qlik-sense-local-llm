@@ -30,3 +30,6 @@ secrets.*
 
 # Logs
 *.log
+
+# Local specs and handoffs (never committed)
+specs/

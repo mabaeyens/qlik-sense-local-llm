@@ -1,12 +1,12 @@
 # LLM Integration Patterns for Qlik
 
-Qlik Cloud delivers AI-assisted analytics natively, Insight Advisor, natural language queries, and AI-generated summaries are available out of the box.
+Qlik Cloud delivers AI-assisted analytics natively: Insight Advisor, natural language queries and AI-generated summaries are available out of the box.
 
-Organizations running **[Qlik Sense Enterprise on Windows](https://help.qlik.com/en-US/sense/Content/Sense_Helpsites/Home-Sense.htm)** follow a different release cycle and do not have access to these cloud-native AI features by default.
+Organizations running **[Qlik Sense Enterprise on Windows](https://help.qlik.com/en-US/sense/Content/Sense_Helpsites/Home-Sense.htm)** (client-managed) follow a different release cycle. Insight Advisor, including Insight Advisor Chat, is available there too, but generative-AI features that Qlik Cloud ships natively are not something you can assume on a client-managed deployment. Check the help site for your release.
 
-This does not mean AI integration is impossible. It means it requires architecture.
+If you want to connect your own LLM, that takes architecture. This repository shows four ways to do it.
 
-This repository documents three direct integration patterns for Qlik Sense on Windows, plus a standalone RAG pipeline that explores the architecture behind document AI systems like Qlik Answers. Each pattern addresses a different business problem and is compatible with any OpenAI-compatible LLM-local ([LM Studio](https://lmstudio.ai), [Ollama](https://ollama.ai)) or remote (OpenAI, Anthropic, Azure OpenAI).
+This repository documents three direct integration patterns for Qlik Sense on Windows, plus a standalone RAG pipeline that explores the architecture behind document AI systems like Qlik Answers. Each pattern addresses a different business problem. I built them against [LM Studio](https://lmstudio.ai) and [Ollama](https://ollama.ai) (OpenAI-compatible local servers) and the Anthropic API. Other OpenAI-compatible endpoints should work with changes, but I did not try them.
 
 > **These are reference architectures, not a code library.** The goal is to show that these integrations are possible. They are not production-tested: I built and tried them in demo and lab conditions. How you implement them is up to you.
 
@@ -16,7 +16,7 @@ This repository documents three direct integration patterns for Qlik Sense on Wi
 
 Many organizations in regulated industries, financial services, healthcare, energy, cannot or choose not to send business data to a public cloud API. Running the LLM on-premises (or in a private cloud) keeps data within the organization's boundary.
 
-These patterns were designed with that constraint in mind.
+These patterns were designed with that constraint in mind, but that only holds for the local route. With a local model, data stays on your infrastructure. With a hosted model, it does not: for example, Pattern 1's default configuration sends chart data to Anthropic. Check which route you have configured before you use real data.
 
 ---
 
@@ -54,20 +54,37 @@ Screenshots of each pattern running in Qlik Sense are planned for a future updat
 
 ---
 
-## Tested on
+## What I tried it with
 
-- Qlik Sense Enterprise on Windows
-- [LM Studio](https://lmstudio.ai) with local models (Llama, Mistral)
-- Anthropic Claude API
-- An MCP client against Qlik Sense Enterprise on Windows (Pattern 4)
+Informal, manual testing only. There are no automated tests, no version matrix and no load tests.
+
+- Patterns 1 to 3 were first built in 2024 and run on client-managed Qlik Sense releases from 2024 to early 2025, kept current with each release.
+- Pattern 4 was tested on 2026 releases of Qlik Sense Enterprise on Windows, with Claude Code and Claude Desktop as the MCP clients. Only Claude Code showed the out-of-band confirmation dialog; Claude Desktop did not.
+- Local models through [LM Studio](https://lmstudio.ai) and [Ollama](https://ollama.ai): Mistral 7B Instruct for the 2024 server-side extension work, and Ministral 3 (3B and 8B) for the Pattern 1 local route.
+- The Anthropic Claude API.
+
+I did not record exact Qlik Sense version numbers.
+
+---
+
+## About this repository
+
+This project was first built in 2024 on my own laptop and shown internally to colleagues. I gathered and published it here in 2026. It did not exist on GitHub earlier.
+
+I am not a software engineer. I write code with AI assistants, and the Claude-based parts were built with Claude Code. The text and diagrams here were also written with AI assistance and reviewed by me.
+
+- This is not a supported Qlik product and not Qlik advice.
+- No warranty of any kind. Use it at your own risk.
+- If you send data to a remote model, it leaves your environment.
+- All rights reserved. This is documentation of private software; the code it describes is not published.
 
 ---
 
 ## A note on model choice
 
-These patterns were tested with local, quantized models, including [Mistral 7B Instruct](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) from Hugging Face, which run well on modest hardware and keep all data on-premises.
+I tried local, quantized models, including [Mistral 7B Instruct](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) from Hugging Face (2024) and Ministral 3. They keep all data on-premises, but local models are slow and verbose on modest hardware, and I did not measure performance.
 
-That said, the best results by a clear margin came from [Claude](https://claude.ai) (Anthropic). After years as a subscriber and across many different use cases, I have not found another model that consistently performs better, in terms of reasoning quality, instruction following, and response coherence. This is a personal observation, not a sponsored recommendation.
+I preferred [Claude](https://claude.ai) (Anthropic) for reasoning quality and instruction following. That is a personal, informal impression, not a controlled comparison, and not a sponsored recommendation.
 
 If your constraints allow an external API call, Claude is what I would reach for first.
 

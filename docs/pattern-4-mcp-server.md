@@ -32,9 +32,9 @@ The server is a thin translation layer. It does not hold Qlik data, and it does 
 
 ## Why an MCP server suits on-premises Qlik Sense
 
-Qlik Sense on Windows has no cloud-hosted AI surface to plug into, but it has two mature, well-documented APIs: the Qlik Repository Service (QRS) REST API for the platform's metadata and administration, and the Engine WebSocket API for everything that touches data. Both are reachable from inside the network and both already enforce the platform's access rules.
+Whatever AI features your release ships with, Qlik Sense on Windows also has two mature, well-documented APIs you can build on: the Qlik Repository Service (QRS) REST API for the platform's metadata and administration, and the Engine WebSocket API for everything that touches data. Both are reachable from inside the network and both already enforce the platform's access rules.
 
-An MCP server turns those two APIs into a vocabulary an AI client understands, without changing Qlik Sense itself. Nothing is installed in the Qlik server, no extension is deployed, and no browser constraint applies. Unlike Pattern 1, there is no CORS problem to route around, because the caller is not a web page. And unlike Pattern 2, the LLM is not embedded in the Engine's expression evaluation: it sits beside the platform and drives it.
+An MCP server turns those two APIs into a vocabulary an AI client understands, without changing Qlik Sense itself. On the default Windows path, nothing is installed in the Qlik server, no extension is deployed, and no browser constraint applies. Unlike Pattern 1, there is no CORS problem to route around, because the caller is not a web page. And unlike Pattern 2, the LLM is not embedded in the Engine's expression evaluation: it sits beside the platform and drives it.
 
 ---
 
@@ -61,9 +61,9 @@ An MCP server turns those two APIs into a vocabulary an AI client understands, w
 
 ## Design principles
 
-**Act as the user, store nothing.** The server uses the standard Windows integrated handshake against the Qlik proxy, the same one a browser uses when a user opens the hub. There is no service account password and no long-lived token to hold. Whatever the user can do in Qlik, the assistant can do; whatever they cannot, it cannot. The identity is the real security boundary, and it is the one Qlik already administers.
+**Act as the user, store nothing.** The server uses the standard Windows integrated handshake against the Qlik proxy, the same one a browser uses when a user opens the hub. On that default path there is no service account password and no long-lived token to hold. Other authentication modes exist, and those do store credentials, so treat them with the care you would give any secret. Whatever the user can do in Qlik, the assistant can do; whatever they cannot, it cannot. The identity is the real security boundary, and it is the one Qlik already administers.
 
-**Read by default, preview then confirm for changes.** Reading, searching and calculating are never gated, because an assistant that asks permission to look at a field is one nobody uses. Anything that changes the platform follows a two-step shape: the first call returns a preview of the effect, and a second, explicit call performs it. The model cannot skip the preview, and the user sees what is about to happen before it does.
+**Read by default, preview then confirm for changes.** Reading, searching and calculating are never gated, because an assistant that asks permission to look at a field is one nobody uses. Anything that changes the platform follows a two-step shape: the first call returns a preview of the effect, and a second, explicit call performs it. The confirmation is an ordinary argument on the second call, so the model could in principle pass it straight away. The real controls are the AI client's own permission prompt and, for a few high-risk tools, an out-of-band confirmation outside the model's reach. That out-of-band check only appears in clients that support it (of the clients I tried, only Claude Code shows it, checked 2026-11-21), and it fails open unless strict mode is set: without strict mode, a client that cannot show it falls back to the plain confirm argument. With strict mode on, the server refuses instead.
 
 **Risk follows the arguments, not the tool.** The same operation can be harmless or serious depending on what it targets. Adding a chart to a personal working copy and overwriting a script on a live, published app are not the same act, so the gate is graded by the target and the consequence rather than by the verb.
 
@@ -79,7 +79,7 @@ An MCP server turns those two APIs into a vocabulary an AI client understands, w
 
 **What the safeguards do not prove:** A confirmation step shows that a request was approved, not that it was right. If the assistant picks the wrong app and the question reads sensibly, approving it does what was approved. The gates are a second line behind the identity, not a replacement for it. Run the server under an account with the rights the job needs, never a site administrator by default.
 
-**No built-in undo:** Qlik Sense Enterprise has no trash bin. Deleting an app from the management console is generally irreversible, and getting one back depends on a backup taken beforehand (a file-level copy or a repository backup), which restores it under a new ID. The same goes for an overwritten load script unless you kept a copy. Prevention matters more than recovery. Refusing to edit a published app in place, and working on a copy instead, is a better default than any amount of after-the-fact care.
+**No built-in undo:** Qlik Sense Enterprise has no trash bin. Deleting an app from the management console is generally irreversible, and getting one back depends on a backup taken beforehand (a file-level copy or a repository backup). The same goes for an overwritten load script unless you kept a copy. Prevention matters more than recovery. Requiring a deliberate override to edit a published app in place, and working on a copy instead, is a better default than any amount of after-the-fact care.
 
 **Data egress:** Every tool result is, in effect, sent to whatever model sits behind the client. That is the same question as in Patterns 1 and 2, with a sharper edge: an assistant can pull data on its own initiative. Decide per deployment which model is acceptable for which data. A local model keeps everything inside the boundary; a remote model needs the same governance as any other external API, and scoped results are the first control.
 

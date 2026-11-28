@@ -11,8 +11,10 @@ Users want to use LLM-generated text directly inside Qlik load scripts or chart 
 - Enrich a data model with LLM-generated categories at load time
 
 ```
+// Illustrative expression (not run as written; the SSE function name and
+// arguments depend on how your plugin registers its functions)
 // Example Qlik expression
-SSE.LLMInteraction('Summarize sales trend: ' & Concat(Month & ': ' & Sum(Sales), ', '))
+SSE.LLMInteraction('Summarize sales trend: ' & Concat(Aggr(Month & ': ' & Sum(Sales), Month), ', '))
 ```
 
 ---
@@ -77,7 +79,7 @@ This makes SSE better suited than Pattern 1 for **batch processing** or **load-t
 
 **Synchronous execution:** SSE calls are synchronous from Qlik's perspective. LLM response latency will slow down dashboard rendering or reload jobs if expressions call the function at scale. Keep prompts concise and consider caching strategies for repeated inputs.
 
-**OpenAI compatibility:** Any server implementing `/v1/chat/completions` works. I used [LM Studio](https://lmstudio.ai), but you could use [Ollama](https://ollama.ai), OpenAI, Azure OpenAI, AWS Bedrock or a custom adapter. The SSE plugin is backend-agnostic.
+**OpenAI compatibility:** The plugin called a `/v1/chat/completions` endpoint. I only used [LM Studio](https://lmstudio.ai). Other servers that implement the same endpoint should work with changes, or you can write an adapter for another endpoint, but I did not try them.
 
 **Configuration in QMC:** The SSE connection must be registered in the Qlik Management Console under [Analytic connections](https://help.qlik.com/en-US/sense-admin/latest/Subsystems/DeployAdministerQSE/Content/Sense_DeployAdminister/QSEoW/Administer_QSEoW/Managing_QSEoW/analytic-connections-overview.htm) ([setup guide](https://help.qlik.com/en-US/sense-admin/latest/Subsystems/DeployAdministerQSE/Content/Sense_DeployAdminister/QSEoW/Administer_QSEoW/Managing_QSEoW/create-analytic-connection.htm)), specifying the plugin host and port. This is a one-time admin step.
 
@@ -92,5 +94,5 @@ This makes SSE better suited than Pattern 1 for **batch processing** or **load-t
 ## Prerequisites
 
 - [Qlik Sense Enterprise on Windows](https://help.qlik.com/en-US/sense/Content/Sense_Helpsites/Home-Sense.htm) with SSE support enabled in QMC
-- Python 3.8+ on the server running the SSE plugin
+- A Python 3 version supported by your `grpcio` release, on the server running the SSE plugin
 - An OpenAI-compatible LLM endpoint (local: [LM Studio](https://lmstudio.ai), [Ollama](https://ollama.ai); remote: OpenAI, Azure OpenAI, Anthropic via adapter)

@@ -4,7 +4,7 @@
 
 This is a [standalone project](https://github.com/mabaeyens/RAG) built to understand how Retrieval-Augmented Generation works in practice: how documents are ingested, how relevant chunks are retrieved, how a reranker improves precision, and how an LLM produces a grounded answer.
 
-The inspiration was **[Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm)** (the document Q&A capability in Qlik Cloud), which is built on RAG principles. This project was developed independently before Qlik Answers was publicly available, not as a replica, but as a hands-on way to understand the architecture from the ground up.
+The inspiration was **[Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm)** (the document Q&A capability in Qlik Cloud), which is built on RAG principles. This project was developed independently of Qlik Answers, first built in 2024 and published in 2026, to understand the architecture from the ground up, not as a replica.
 
 It has no dependency on Qlik Sense and runs entirely as a standalone Python application.
 
@@ -49,7 +49,7 @@ graph TD
 
 ## What is RAG?
 
-**[Retrieval-Augmented Generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation)** prevents LLM hallucination by grounding responses in a specific document corpus:
+**[Retrieval-Augmented Generation (RAG)](https://en.wikipedia.org/wiki/Retrieval-augmented_generation)** reduces LLM hallucination by grounding responses in a specific document corpus:
 
 1. Documents are split into chunks and converted to **vector embeddings**, numerical representations of semantic meaning.
 2. At query time, the question is also embedded, and the most semantically similar chunks are retrieved from the vector database.
@@ -86,7 +86,7 @@ A **reranker** (CrossEncoder model) adds a second pass: the top-k retrieved chun
 1. The user's question is embedded using the same model.
 2. ChromaDB retrieves the 10 most similar chunks (cosine similarity).
 3. The CrossEncoder reranker re-scores those 10 chunks against the exact question.
-4. Chunks scoring below the similarity threshold (0.5) are discarded; the top 3 are kept.
+4. Chunks whose CrossEncoder relevance score is below the threshold (0.5) are discarded; the top 3 are kept. This is a raw reranker score, not a 0 to 1 similarity: scores such as 12.4571 occur.
 5. The selected chunks are assembled into a context prompt, with their relevancy scores included.
 6. The LLM generates an answer strictly from that context.
 7. The answer and full source traceability are printed separately.
@@ -115,19 +115,19 @@ The dual scoring (initial similarity + reranking score) shows both why a chunk w
 
 ## Conversational mode
 
-The pipeline maintains a rolling conversation history (last 5 turns). Users can ask follow-up questions without repeating context, making it closer to a document Q&A session than a single-query lookup.
+The pipeline maintains a rolling conversation history (the last 6 messages, i.e. 3 question-and-answer exchanges, go into the prompt). Users can ask follow-up questions without repeating context, making it closer to a document Q&A session than a single-query lookup.
 
 ---
 
 ## Key considerations
 
-**Local-first by design:** Embeddings and reranking run on local models. ChromaDB persists to disk. No data leaves the machine during ingestion or retrieval. The LLM call is the only potential external dependency, and that too can run locally via [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.ai).
+**Local-first by design:** Embeddings and reranking run on local models. ChromaDB persists to disk. Once the models are downloaded, no data leaves the machine during ingestion or retrieval; the embedding and reranking models are downloaded from Hugging Face on first run. The LLM call is the only potential external dependency, and that too can run locally via [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.ai).
 
 **Document freshness:** The vector database must be re-ingested when source documents change. For frequently updated document sets, incremental ingestion is preferable to a full rebuild.
 
 **Chunk size tuning:** Retrieval quality depends significantly on chunk size. Larger chunks preserve context but reduce precision; smaller chunks are more precise but may lose surrounding context. Tuning is required per document type.
 
-**Prompt and response guardrails:** Production RAG systems should include input/output sanitization, filtering for bias, sensitive data, confidentiality, and content safety (e.g. [llm-guard](https://pypi.org/project/llm-guard/)). This was explored during development but removed due to GPU performance constraints in the test environment (a laptop with a limited graphics card). It remains an important architectural consideration for any production deployment.
+**Prompt and response guardrails:** Production RAG systems should include input/output sanitization, filtering for bias, sensitive data, confidentiality, and content safety. The pipeline here has no guardrails. This remains an important architectural consideration for any production deployment.
 
 ---
 
@@ -141,7 +141,7 @@ The pipeline maintains a rolling conversation history (last 5 turns). Users can 
 
 ## Prerequisites
 
-- Python 3.8+
+- Python 3.10+
 - ChromaDB installed locally
 - sentence-transformers models (downloaded automatically on first run)
 - An OpenAI-compatible LLM endpoint for answer generation (local or remote)
