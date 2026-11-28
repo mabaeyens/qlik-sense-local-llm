@@ -11,7 +11,7 @@ Users want to use LLM-generated text directly inside Qlik load scripts or chart 
 - Enrich a data model with LLM-generated categories at load time
 
 ```
-// Illustrative expression (not run as written; the SSE function name and
+// Illustrative chart expression (Aggr is not allowed in a load script; not run as written; the SSE function name and
 // arguments depend on how your plugin registers its functions)
 // Example Qlik expression
 SSE.LLMInteraction('Summarize sales trend: ' & Concat(Aggr(Month & ': ' & Sum(Sales), Month), ', '))

@@ -4,7 +4,7 @@
 
 This is a [standalone project](https://github.com/mabaeyens/RAG) built to understand how Retrieval-Augmented Generation works in practice: how documents are ingested, how relevant chunks are retrieved, how a reranker improves precision, and how an LLM produces a grounded answer.
 
-The inspiration was **[Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm)** (the document Q&A capability in Qlik Cloud), which is built on RAG principles. This project was developed independently of Qlik Answers, first built in 2024 and published in 2026, to understand the architecture from the ground up, not as a replica.
+The inspiration was **[Qlik Answers](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikAnswers/Qlik-Answers.htm)** (the document Q&A capability in Qlik Cloud), which I understand to be built on RAG principles. This project was developed independently of Qlik Answers, first built in 2024 and published in 2026, to understand the architecture from the ground up, not as a replica.
 
 It has no dependency on Qlik Sense and runs entirely as a standalone Python application.
 
@@ -24,7 +24,7 @@ Without RAG, an LLM answers from its training data, which does not include your 
 
 ```mermaid
 graph TD
-    subgraph Ingestion["Ingestion — run once, or on document update"]
+    subgraph Ingestion["Ingestion: run once, or on document update"]
         PDF["PDF Documents"]
         ING["PDF Ingestor\nextract text → split into chunks → generate embeddings"]
         VDB["Vector Database\npersisted on disk"]
@@ -84,12 +84,12 @@ A **reranker** (CrossEncoder model) adds a second pass: the top-k retrieved chun
 **Query (per request):**
 
 1. The user's question is embedded using the same model.
-2. ChromaDB retrieves the 10 most similar chunks (cosine similarity).
+2. ChromaDB retrieves the 10 most similar chunks (cosine distance; the printed initial score is 1 - distance/2).
 3. The CrossEncoder reranker re-scores those 10 chunks against the exact question.
 4. Chunks whose CrossEncoder relevance score is below the threshold (0.5) are discarded; the top 3 are kept. This is a raw reranker score, not a 0 to 1 similarity: scores such as 12.4571 occur.
 5. The selected chunks are assembled into a context prompt, with their relevancy scores included.
-6. The LLM generates an answer strictly from that context.
-7. The answer and full source traceability are printed separately.
+6. The LLM is instructed to answer only from that context.
+7. The answer and the sources (document, page, scores and a content excerpt) are printed separately.
 
 ---
 

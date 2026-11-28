@@ -2,7 +2,7 @@
 
 Qlik Cloud delivers AI-assisted analytics natively: Insight Advisor, natural language queries and AI-generated summaries are available out of the box.
 
-Organizations running **[Qlik Sense Enterprise on Windows](https://help.qlik.com/en-US/sense/Content/Sense_Helpsites/Home-Sense.htm)** (client-managed) follow a different release cycle. Insight Advisor, including Insight Advisor Chat, is available there too, but generative-AI features that Qlik Cloud ships natively are not something you can assume on a client-managed deployment. Check the help site for your release.
+Organizations running **[Qlik Sense Enterprise on Windows](https://help.qlik.com/en-US/sense/Content/Sense_Helpsites/Home-Sense.htm)** (client-managed) follow a different release cycle. Insight Advisor is available there too (check your release for which parts), but generative-AI features that Qlik Cloud ships natively are not something you can assume on a client-managed deployment. Check the help site for your release.
 
 If you want to connect your own LLM, that takes architecture. This repository shows four ways to do it.
 
@@ -25,7 +25,7 @@ These patterns were designed with that constraint in mind, but that only holds f
 | # | Pattern | What it enables | Type |
 |---|---------|----------------|------|
 | 1 | [AI Assistant on Dashboards](docs/pattern-1-extension-proxy.md) | Ask questions about chart data in natural language | Qlik integration |
-| 2 | [LLM in Qlik Expressions](docs/pattern-2-sse-expressions.md) | Use LLM output in load scripts and expressions | Qlik integration |
+| 2 | [LLM in Qlik Expressions](docs/pattern-2-sse-expressions.md) | Use LLM output in chart expressions (and load scripts, with a different call) | Qlik integration |
 | 3 | [Ask Your Documents](docs/pattern-3-rag-documents.md) | Query internal PDF documents using natural language | Standalone RAG pipeline |
 | 4 | [AI Client via MCP](docs/pattern-4-mcp-server.md) | Let an AI assistant work with a Qlik Sense deployment through its APIs | Qlik integration |
 
@@ -76,13 +76,13 @@ I am not a software engineer. I write code with AI assistants, and the Claude-ba
 - This is not a supported Qlik product and not Qlik advice.
 - No warranty of any kind. Use it at your own risk.
 - If you send data to a remote model, it leaves your environment.
-- All rights reserved. This is documentation of private software; the code it describes is not published.
+- All rights reserved on this documentation. The code behind Patterns 1 and 3 is public on GitHub under the MIT licence. The Pattern 2 plugin is archived and not published. The Pattern 4 code is private and proprietary.
 
 ---
 
 ## A note on model choice
 
-I tried local, quantized models, including [Mistral 7B Instruct](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) from Hugging Face (2024) and Ministral 3. They keep all data on-premises, but local models are slow and verbose on modest hardware, and I did not measure performance.
+I tried local, quantized models, including Mistral 7B Instruct from Hugging Face (2024) and Ministral 3. They keep all data on-premises, but local models are slow and verbose on modest hardware, and I did not measure performance.
 
 I preferred [Claude](https://claude.ai) (Anthropic) for reasoning quality and instruction following. That is a personal, informal impression, not a controlled comparison, and not a sponsored recommendation.
 

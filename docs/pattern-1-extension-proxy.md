@@ -32,9 +32,9 @@ sequenceDiagram
 
 ## Why the proxy?
 
-Qlik Sense on Windows runs in a browser. Browsers enforce **[CORS (Cross-Origin Resource Sharing)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)** restrictions: a page served from `https://qlik-server` cannot call `https://api.anthropic.com` or any other external API directly.
+Qlik Sense on Windows runs in a browser. Browsers enforce **[CORS (Cross-Origin Resource Sharing)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)** restrictions: a page served from `https://qlik-server` cannot call `https://api.anthropic.com` or any other external API directly unless an administrator allowlists it, and a key held in the browser would be exposed. The extension therefore requires the proxy.
 
-A local HTTPS proxy running on the Qlik server (or on the client machine) solves this: the browser calls `https://localhost`, which is allowed, and the proxy forwards the request to the LLM API.
+A local HTTPS proxy running on the Qlik server (or on the client machine) solves this: the browser calls the proxy's HTTPS URL, which is allowed, and the proxy forwards the request to the LLM API.
 
 This is the key architectural constraint that makes the proxy mandatory for browser-based Qlik extensions, and it applies to any LLM API, not just Anthropic.
 
@@ -72,7 +72,7 @@ In this project, self-signed certificates are used to minimise cost and setup ov
 
 **Port:** The proxy port is configurable via environment variable (default: 3000). The allowed origin (your Qlik Sense server URL) is also configured at the proxy level to restrict CORS access.
 
-**Model selection:** The hosted route uses the Anthropic Messages API, and the proxy only accepts model names on an allowlist of `claude-*` models. The local route speaks the OpenAI format to Ollama. Other providers would need changes to the proxy. Faster, lower-cost models are well suited for interactive use given the conversational latency expectations.
+**Model selection:** The hosted route uses the Anthropic Messages API, and the proxy only accepts model names on an allowlist of named Claude models (configurable). The local route speaks the OpenAI format to Ollama. Other providers would need changes to the proxy. Faster, lower-cost models are well suited for interactive use given the conversational latency expectations.
 
 ---
 
