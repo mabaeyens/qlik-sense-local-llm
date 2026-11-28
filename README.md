@@ -71,7 +71,7 @@ I did not record exact Qlik Sense version numbers.
 
 This project was first built in 2024 on my own laptop and shown internally to colleagues. I gathered and published it here in 2026. It did not exist on GitHub earlier.
 
-I am not a software engineer. I write code with AI assistants, and the Claude-based parts were built with Claude Code. The text and diagrams here were also written with AI assistance and reviewed by me.
+I am an architect who builds. I build with AI coding assistants (Claude Code), designing, reviewing and testing the result. The text and diagrams here were also written with AI assistance and reviewed by me.
 
 - This is not a supported Qlik product and not Qlik advice.
 - No warranty of any kind. Use it at your own risk.
