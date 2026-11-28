@@ -93,7 +93,7 @@ An MCP server turns those two APIs into a vocabulary an AI client understands, w
 
 ## Independent project, and where to look for the supported option
 
-This is an independent side project, built and used by me. It is not a Qlik product, it is not endorsed or supported by Qlik, and it is described here as a pattern, not as something to depend on. Qlik is developing its own supported MCP server for client-managed Qlik Sense. For anything beyond experimentation, look to Qlik for the supported option.
+This is an independent side project, built and used by me. It is not a Qlik product, it is not endorsed or supported by Qlik, and it is described here as a pattern, not as something to depend on. For anything beyond experimentation, look to Qlik for a supported option.
 
 ---
 

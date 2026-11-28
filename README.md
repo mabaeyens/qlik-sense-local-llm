@@ -8,7 +8,7 @@ This does not mean AI integration is impossible. It means it requires architectu
 
 This repository documents three direct integration patterns for Qlik Sense on Windows, plus a standalone RAG pipeline that explores the architecture behind document AI systems like Qlik Answers. Each pattern addresses a different business problem and is compatible with any OpenAI-compatible LLM-local ([LM Studio](https://lmstudio.ai), [Ollama](https://ollama.ai)) or remote (OpenAI, Anthropic, Azure OpenAI).
 
-> **These are reference architectures, not a code library.** The goal is to show that these integrations are possible and production-tested. How you implement them is up to you.
+> **These are reference architectures, not a code library.** The goal is to show that these integrations are possible. They are not production-tested: I built and tried them in demo and lab conditions. How you implement them is up to you.
 
 ---
 

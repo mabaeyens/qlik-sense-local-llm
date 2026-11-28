@@ -83,6 +83,8 @@ This makes SSE better suited than Pattern 1 for **batch processing** or **load-t
 
 **SSL (optional):** The gRPC connection between Qlik Engine and the SSE plugin can run with or without mutual TLS. SSL is recommended for production environments where the plugin runs on a separate server.
 
+> **Security warning:** An earlier plugin I built for this pattern was archived because it evaluated the script text sent by Qlik with `eval()`, which allows remote code execution, and it listened unencrypted on all network interfaces by default. Never evaluate client-supplied text, bind the plugin only to a trusted interface, and use mutual TLS whenever the connection leaves the machine.
+
 **SSE protocol constraints:** Beyond prompt size and concurrency, using gRPC via the SSE protocol introduces additional constraints, see the [official limitations reference](https://github.com/qlik-oss/server-side-extension/blob/master/docs/limitations.md).
 
 ---
